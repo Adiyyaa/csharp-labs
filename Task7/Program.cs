@@ -1,7 +1,7 @@
 ﻿
 using System;
 
-// TRAIN құрылымын сипаттау
+// TRAIN құрылымы
 struct TRAIN
 {
     public string Destination;
@@ -13,7 +13,6 @@ class Program
 {
     static void Main()
     {
-        // 5 поезд туралы мәлімет сақтайтын массив
         TRAIN[] trains = new TRAIN[5];
 
         Console.WriteLine("==================================");
@@ -21,16 +20,14 @@ class Program
         Console.WriteLine("          4-нұсқа");
         Console.WriteLine("==================================");
 
-        // 5 жазба енгізу
+        // 1. Бес поезд туралы мәлімет енгізу
         for (int i = 0; i < trains.Length; i++)
         {
             Console.WriteLine($"\n{i + 1}-жазба");
 
-            // Баратын пунктін енгізу
             Console.Write("Баратын пункті: ");
             trains[i].Destination = Console.ReadLine() ?? "";
 
-            // Поезд нөмірін тексеру
             int number;
 
             while (true)
@@ -38,6 +35,7 @@ class Program
                 Console.Write("Поезд нөмірі: ");
 
                 if (int.TryParse(Console.ReadLine(), out number)
+                    && number > 0
                     && (i != 0 || number == 112))
                 {
                     break;
@@ -46,18 +44,16 @@ class Program
                 if (i == 0)
                 {
                     Console.WriteLine(
-                        "Қате! Бірінші жазба үшін поезд нөмірі 112 болуы керек!");
+                        "Бірінші жазба үшін поезд нөмірі 112 болуы керек!");
                 }
                 else
                 {
-                    Console.WriteLine(
-                        "Қате! Бүтін сан енгізіңіз.");
+                    Console.WriteLine("Қате! Оң бүтін сан енгізіңіз.");
                 }
             }
 
             trains[i].TrainNumber = number;
 
-            // Жүру уақытын тексеру
             int time;
 
             while (true)
@@ -70,15 +66,29 @@ class Program
                     break;
                 }
 
-                Console.WriteLine(
-                    "Қате! Оң бүтін сан енгізіңіз.");
+                Console.WriteLine("Қате! Оң бүтін сан енгізіңіз.");
             }
 
             trains[i].TravelTime = time;
         }
 
-        // Барлық жазбаларды кесте түрінде шығару
-        Console.WriteLine("\n========== ПОЕЗДАР КЕСТЕСІ ==========");
+        // 2. Bubble Sort арқылы сұрыптау
+        for (int i = 0; i < trains.Length - 1; i++)
+        {
+            for (int j = 0; j < trains.Length - 1 - i; j++)
+            {
+                if (trains[j].TrainNumber >
+                    trains[j + 1].TrainNumber)
+                {
+                    TRAIN temp = trains[j];
+                    trains[j] = trains[j + 1];
+                    trains[j + 1] = temp;
+                }
+            }
+        }
+
+        // 3. Сұрыпталған кестені шығару
+        Console.WriteLine("\n========== СҰРЫПТАЛҒАН ПОЕЗДАР ==========");
 
         Console.WriteLine(
             "{0,-5} {1,-20} {2,-15} {3,-15}",
@@ -97,6 +107,47 @@ class Program
         }
 
         Console.WriteLine(new string('-', 60));
+
+        // 4. Поезд нөмірі бойынша іздеу
+        int searchNumber;
+
+        while (true)
+        {
+            Console.Write("\nІзделетін поезд нөмірін енгізіңіз: ");
+
+            if (int.TryParse(Console.ReadLine(), out searchNumber))
+            {
+                break;
+            }
+
+            Console.WriteLine("Қате! Бүтін сан енгізіңіз.");
+        }
+
+        bool found = false;
+
+        Console.WriteLine("\n========== ІЗДЕУ НӘТИЖЕСІ ==========");
+
+        for (int i = 0; i < trains.Length; i++)
+        {
+            if (trains[i].TrainNumber == searchNumber)
+            {
+                Console.WriteLine("Поезд табылды!");
+                Console.WriteLine("Баратын пункті: " +
+                    trains[i].Destination);
+                Console.WriteLine("Поезд нөмірі: " +
+                    trains[i].TrainNumber);
+                Console.WriteLine("Жүру уақыты: " +
+                    trains[i].TravelTime + " минут");
+
+                found = true;
+            }
+        }
+
+        if (!found)
+        {
+            Console.WriteLine("Табылмады!");
+        }
+
         Console.WriteLine("\nБағдарлама аяқталды.");
     }
 }
